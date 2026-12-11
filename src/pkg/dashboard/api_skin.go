@@ -28,6 +28,9 @@ type skinListItem struct {
 	Surfaces    []string `json:"surfaces"`
 	Digest      string   `json:"digest"`
 	Source      string   `json:"source"`
+	// Valid is false only for a saved document that no longer validates; a
+	// built-in is valid by definition.
+	Valid bool `json:"valid"`
 }
 
 // handleSkinsList serves the skin catalogue a one-click switcher renders:
@@ -58,12 +61,27 @@ func (s *Server) handleSkinsList(w http.ResponseWriter, r *http.Request) {
 			Surfaces:    sk.Metadata.Surfaces,
 			Digest:      sk.Digest,
 			Source:      "built-in",
+			Valid:       true,
 		})
 	}
+	// Saved skins join the same catalogue, so one switcher renders built-ins
+	// and documents people made. The remaining fields are the resolved look
+	// for this person and device (issue #23000).
+	items = append(items, s.savedSkinItems(surface)...)
+	payload := s.skinsPayload(r)
 	jsonResponse(w, map[string]any{
-		"skins":   items,
-		"default": s.defaultSkinID(),
-		"safe":    skin.DefaultID,
+		"skins":         items,
+		"default":       s.defaultSkinID(),
+		"safe":          skin.DefaultID,
+		"api_version":   payload.APIVersion,
+		"surface":       payload.Surface,
+		"device":        payload.Device,
+		"user":          payload.User,
+		"viewer_choice": payload.ViewerChoice,
+		"selection":     payload.Selection,
+		"effective":     payload.Effective,
+		"schema_url":    payload.SchemaURL,
+		"authoring_url": payload.AuthoringURL,
 	})
 }
 

@@ -109,6 +109,10 @@ type DashboardConfig struct {
 	// ThemeOverrides are layered on the selected built-in theme and are mutable
 	// through the owner-only dashboard appearance API.
 	ThemeOverrides dashboardtheme.Overrides `yaml:"theme_overrides,omitempty" json:"theme_overrides,omitempty"`
+	// Skins is the look layer (RFC #22969): saved skin documents plus the
+	// hive, per-person and per-device selections. The zero value keeps
+	// today's theme look.
+	Skins DashboardSkinsConfig `yaml:"skins,omitempty" json:"skins,omitempty"`
 	// ExperimentLab exposes the experimental Nous/Experiment Lab dashboard
 	// section. It stays hidden by default while the v6 workstream remains
 	// experimental.

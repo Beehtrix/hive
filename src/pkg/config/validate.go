@@ -379,6 +379,9 @@ func (c *Config) ValidateWithOptions(opts ValidateOptions) error {
 	if err := dashboardtheme.ValidateSelection(c.Dashboard.Theme, c.Dashboard.ThemeOverrides); err != nil {
 		return err
 	}
+	if err := c.Dashboard.Skins.Validate(); err != nil {
+		return err
+	}
 	if normalized, err := NormalizeContributeHelpLinks(c.Contribute.HelpLinks); err != nil {
 		return err
 	} else {
